@@ -1,0 +1,133 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{width:1280px;height:720px;overflow:hidden;background:#070d1a;color:#f4f7ff;
+font-family:"Noto Sans",system-ui,sans-serif;position:relative}
+.blob{position:absolute;border-radius:50%;filter:blur(90px)}
+#b1{width:560px;height:560px;left:-140px;top:-180px;background:#0f766e;opacity:.55}
+#b2{width:500px;height:500px;right:-130px;top:40px;background:#3730a3;opacity:.55}
+#b3{width:400px;height:400px;left:440px;bottom:-260px;background:#92400e;opacity:.34}
+.scene{position:absolute;inset:0;padding:64px}
+.eyebrow{font-size:15px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#5eead4}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:11px 20px;border-radius:999px;font-size:18px;font-weight:600;
+background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18)}
+.dot{width:10px;height:10px;border-radius:50%;background:#5eead4;box-shadow:0 0 0 6px rgba(94,234,212,.18)}
+.glass{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:28px;
+box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.hole{background:#00ff00;border-radius:20px}
+.tag{position:absolute;padding:8px 16px;border-radius:999px;font-size:16px;font-weight:700;background:#0b1220;
+border:1px solid rgba(255,255,255,.22)}
+#dots{position:absolute;left:0;right:0;bottom:30px;display:flex;gap:10px;justify-content:center}
+#dots i{width:34px;height:5px;border-radius:99px;background:rgba(255,255,255,.22)}
+#dots i.on{background:#ffd166}
+.word{opacity:.12}
+.chip{display:inline-block;padding:16px 26px;margin:0 14px 18px 0;border-radius:999px;font-size:26px;font-weight:600;
+background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.2)}
+.meter{height:12px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5eead4,#ffd166)}
+.caret{display:inline-block;width:4px;height:44px;background:#ffd166;vertical-align:-6px;margin-left:4px}
+</style></head><body>
+<div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div>
+
+<!-- S1 title -->
+<div class="scene" id="s1" style="display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-left:110px">
+ <p class="eyebrow" data-rise="0">Clinics · Pharmacies · Public counters</p>
+ <h1 style="font-size:118px;line-height:1.02;letter-spacing:-.02em;margin:22px 0 10px" data-rise="1">SignDesk</h1>
+ <p style="font-size:40px;line-height:1.3;color:#c7d4f2;max-width:900px" data-rise="2">Sign at the counter. <span style="color:#ffd166;font-weight:700">Be understood.</span></p>
+ <p class="pill" style="margin-top:38px" data-rise="3"><span class="dot"></span>Built on Sign-Speak IRIS 5</p>
+</div>
+
+<!-- S2 sign -> text -->
+<div class="scene" id="s2">
+ <p class="eyebrow" style="position:absolute;left:64px;top:44px">1 · You sign</p>
+ <div class="glass" style="position:absolute;left:48px;top:96px;width:632px;height:520px;padding:16px">
+   <div class="hole" id="holeA" style="width:600px;height:456px"></div>
+   <span class="tag" style="left:36px;bottom:36px">ASL · live camera</span>
+ </div>
+ <div class="glass" style="position:absolute;left:712px;top:96px;width:520px;height:520px;padding:34px">
+   <p class="eyebrow" style="color:#ffd166">IRIS 5 reads it</p>
+   <p id="result" style="font-size:37px;line-height:1.42;font-weight:600;margin-top:24px"></p>
+   <div style="position:absolute;left:34px;right:34px;bottom:34px">
+     <p style="font-size:19px;color:#a9b8d8;margin-bottom:12px">Confidence <b id="conf" style="color:#f4f7ff">0%</b> · spoken aloud for staff</p>
+     <div class="meter"><i id="meterFill" style="width:0%"></i></div>
+   </div>
+ </div>
+</div>
+
+<!-- S3 staff reply -->
+<div class="scene" id="s3">
+ <p class="eyebrow" style="position:absolute;left:64px;top:44px;color:#ffd166">2 · Staff replies</p>
+ <div class="glass" style="position:absolute;left:48px;top:96px;width:520px;height:520px;padding:34px">
+   <p class="eyebrow">Staff types</p>
+   <p style="font-size:40px;line-height:1.4;font-weight:600;margin-top:24px"><span id="typed"></span><span class="caret" id="caret"></span></p>
+   <p style="position:absolute;left:34px;bottom:34px;font-size:20px;color:#a9b8d8">Shown large. Signed back.</p>
+ </div>
+ <div class="glass" style="position:absolute;left:600px;top:96px;width:632px;height:520px;padding:16px">
+   <div class="hole" id="holeB" style="width:600px;height:427px"></div>
+   <span class="tag" style="left:36px;bottom:80px">Signing avatar</span>
+   <p style="font-size:21px;color:#c7d4f2;padding:16px 8px 0">“Your prescription will be ready in 15 minutes.”</p>
+ </div>
+</div>
+
+<!-- S4 quick cards -->
+<div class="scene" id="s4" style="display:flex;flex-direction:column;justify-content:center;padding-left:110px">
+ <p class="eyebrow" data-rise="0">No camera? No problem</p>
+ <h2 style="font-size:64px;line-height:1.12;margin:20px 0 42px" data-rise="1">Tap a quick card.</h2>
+ <div id="chips" style="max-width:1020px"></div>
+ <p style="font-size:24px;color:#a9b8d8;margin-top:16px" data-rise="6">Large text, instantly — nothing to install, no account.</p>
+</div>
+
+<!-- S5 close -->
+<div class="scene" id="s5" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
+ <h2 style="font-size:72px;line-height:1.15" data-rise="0">Two-way. No account.<br><span style="color:#5eead4">Nothing stored.</span></h2>
+ <p class="pill" style="margin-top:42px" data-rise="2"><span class="dot"></span>SignDesk · Built on Sign-Speak IRIS 5</p>
+</div>
+
+<div id="dots"><i></i><i></i><i></i><i></i><i></i></div>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const ease=v=>{v=clamp(v);return 1-Math.pow(1-v,3)};
+const seg=(t,a,b)=>ease((t-a)/(b-a));
+const RESULT="Can you tell me what kind of food I'm adding to my shopping list for the past three months? Tell me.";
+$('result').innerHTML=RESULT.split(' ').map(w=>`<span class="word">${w}</span>`).join(' ');
+const words=[...document.querySelectorAll('.word')];
+const REPLY="Your prescription will be ready in 15 minutes.";
+const CARDS=['I need help, please.','I am Deaf. Please write it down.','Where is the pharmacy?','I need an interpreter.','Thank you.'];
+$('chips').innerHTML=CARDS.map(c=>`<span class="chip">${c}</span>`).join('');
+const chips=[...document.querySelectorAll('.chip')];
+const SCENES=[['s1',0,4],['s2',4,17],['s3',17,27],['s4',27,32],['s5',32,36.01]];
+window.render=t=>{
+ // aurora drift (calm, continuous)
+ $('b1').style.transform=`translate(${Math.sin(t*.24)*46}px,${Math.cos(t*.19)*34}px) scale(${1+Math.sin(t*.15)*.06})`;
+ $('b2').style.transform=`translate(${Math.cos(t*.21)*52}px,${Math.sin(t*.17)*38}px) scale(${1+Math.cos(t*.13)*.06})`;
+ $('b3').style.transform=`translate(${Math.sin(t*.18+2)*40}px,${Math.cos(t*.22)*26}px)`;
+ let active=0;
+ SCENES.forEach(([id,a,b],i)=>{
+   const el=$(id),on=t>=a&&t<b; if(on)active=i;
+   el.style.display=on?'':'none';
+   if(!on)return;
+   const lt=t-a, fade=Math.min(seg(lt,0,.45),1-seg(t,b-.45,b));
+   el.querySelectorAll('[data-rise]').forEach(n=>{
+     const k=+n.dataset.rise,p=seg(lt,.15+k*.16,.75+k*.16);
+     n.style.opacity=p*fade; n.style.transform=`translateY(${(1-p)*26}px)`;});
+   if(id==='s2'||id==='s3') el.style.opacity=1; // holes stay solid for keying
+   else if(id!=='s1') el.style.opacity=fade;
+ });
+ [...$('dots').children].forEach((d,i)=>d.className=i===active?'on':'');
+ // S2 word reveal 6.2s..14.5s, meter after
+ const wp=clamp((t-6.2)/8.3);
+ words.forEach((w,i)=>{const p=seg(wp*words.length-i,0,1);w.style.opacity=.12+.88*p;
+   w.style.color=p>.98?'#f4f7ff':'#5eead4';});
+ const mp=seg(t,14.8,15.9);
+ $('meterFill').style.width=(mp*98.5)+'%';
+ $('conf').textContent=(mp*98.5).toFixed(1)+'%';
+ // S3 typing 17.8..21.5
+ const chars=Math.floor(clamp((t-17.8)/3.7)*REPLY.length);
+ $('typed').textContent=REPLY.slice(0,chars);
+ $('caret').style.opacity=(t<22.2&&(Math.floor(t*2)%2===0))?1:0;
+ // S4 chips stagger
+ chips.forEach((c,i)=>{const p=seg(t,27.7+i*.28,28.3+i*.28);
+   c.style.opacity=p;c.style.transform=`translateY(${(1-p)*30}px) scale(${.92+.08*p})`;});
+};
+render(0);
+</script></body></html>

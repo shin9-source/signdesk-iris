@@ -1,0 +1,16 @@
+# Render fallback (free web service). Primary target is Vercel — see DEPLOY.md.
+# Free tier spins down after 15 min idle (~1 min wake); 750 hrs/month, no card.
+services:
+  - type: web
+    name: signdesk
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: node server.mjs
+    healthCheckPath: /api/health
+    envVars:
+      # Live mode: guru pastes a SECOND Sign-Speak key here in the dashboard
+      # (sync:false = prompted at blueprint deploy, never committed).
+      - key: SIGN_SPEAK_API_KEY
+        sync: false
+      # Mock judge demo instead: delete the key above, set SIGNDESK_MOCK=1.

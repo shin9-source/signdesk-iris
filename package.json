@@ -1,0 +1,1 @@
+{"description":"SignDesk — two-way service counter for Deaf signers, built on Sign-Speak IRIS 5","engines":{"node":">=20"},"name":"signdesk","private":true,"scripts":{"start":"node server.mjs","test":"node test/smoke.mjs"},"type":"module","version":"1.0.0"}
