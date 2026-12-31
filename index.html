@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SignDesk — sign at the counter, be understood</title>
+<style>
+/* Tokens: see ../DESIGN.md — Atmospheric Glass */
+:root{--ink950:#070d1a;--ink900:#0b1220;--glass:rgba(255,255,255,.08);--glass2:rgba(255,255,255,.13);
+--stroke:rgba(255,255,255,.16);--text:#f4f7ff;--mut:#a9b8d8;--teal:#5eead4;--amber:#ffd166;--violet:#8b9dff;
+--r-panel:28px;--r-ctl:16px;--shadow:0 24px 60px rgba(0,0,0,.45);--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:var(--ink950);color:var(--text);min-height:100vh;overflow-x:hidden}
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(1200px 700px at 80% -10%,#16264d 0%,transparent 60%),var(--ink950)}
+.aurora i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;animation:drift 26s ease-in-out infinite alternate}
+.aurora i:nth-child(1){width:560px;height:560px;left:-140px;top:-160px;background:#0f766e}
+.aurora i:nth-child(2){width:480px;height:480px;right:-120px;top:8%;background:#3730a3;animation-delay:-9s}
+.aurora i:nth-child(3){width:380px;height:380px;left:38%;bottom:-220px;background:#92400e;opacity:.32;animation-delay:-17s}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(70px,46px) scale(1.12)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.rise{animation:rise .6s var(--ease) both}.d1{animation-delay:.09s}.d2{animation-delay:.18s}.d3{animation-delay:.27s}
+header{max-width:1240px;margin:0 auto;padding:56px 32px 8px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin:0 0 14px}
+h1{margin:0;font-size:clamp(44px,6vw,76px);line-height:1.05;letter-spacing:-.02em}
+h1 .amber{color:var(--amber)}
+.lede{color:var(--mut);font-size:20px;line-height:1.55;max-width:62ch;margin:18px 0 0}
+.pill{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:9px 16px;border-radius:999px;
+background:var(--glass);border:1px solid var(--stroke);backdrop-filter:blur(18px) saturate(140%);font-size:15px;font-weight:600}
+.pill .dot{width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 5px rgba(94,234,212,.18)}
+main{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:32px}
+@media(max-width:880px){main{grid-template-columns:1fr;padding:24px 16px}header{padding:40px 16px 0}}
+section{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r-panel);padding:28px;
+backdrop-filter:blur(18px) saturate(140%);box-shadow:var(--shadow)}
+.step{display:flex;align-items:center;gap:12px;margin:0 0 20px}
+.step .n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;color:#082f2a;background:var(--teal)}
+section.staff .n{background:var(--amber);color:#3a2a02}
+h2{margin:0;font-size:24px;line-height:1.25}h3{font-size:17px;margin:26px 0 12px;color:var(--mut)}
+video{width:100%;aspect-ratio:16/9;background:rgba(0,0,0,.55);border:1px solid var(--stroke);border-radius:20px;object-fit:cover}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 4px}
+button{border:0;border-radius:var(--r-ctl);padding:15px 20px;font-size:17px;font-weight:700;cursor:pointer;
+background:var(--amber);color:#241a01;transition:transform .18s var(--ease),filter .18s}
+button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.06)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.ghost{background:var(--glass2);color:var(--text);border:1px solid var(--stroke)}
+button.teal{background:var(--teal);color:#04231e}
+label{font-weight:700;font-size:16px;display:block;margin-top:20px}
+input,textarea{width:100%;padding:15px 16px;border-radius:var(--r-ctl);border:1px solid var(--stroke);
+background:rgba(7,13,26,.55);color:var(--text);font-size:17px;margin:10px 0 14px;font-family:inherit}
+input::placeholder,textarea::placeholder{color:#7286ad}
+.big{font-size:34px;line-height:1.35;font-weight:600;min-height:118px;border-radius:20px;padding:22px;margin-top:14px;
+background:rgba(7,13,26,.55);border:1px solid var(--stroke)}
+.big:empty::before{content:"…";color:var(--mut)}
+.status{color:var(--teal);font-weight:700;min-height:26px;margin:12px 0 0;font-size:16px}
+section.staff .status{color:var(--amber)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:var(--glass2);color:var(--text);border:1px solid var(--stroke);border-radius:999px;
+padding:11px 17px;font-size:16px;font-weight:600}
+.privacy{color:var(--mut);font-size:15px;line-height:1.5;margin:18px 0 0}
+footer{max-width:1240px;margin:0 auto;padding:0 32px 44px;color:var(--mut);font-size:16px}
+:focus-visible{outline:4px solid var(--amber);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<header>
+<p class="eyebrow rise">Clinics · Pharmacies · Public counters</p>
+<h1 class="rise d1">Sign at the counter.<br><span class="amber">Be understood.</span></h1>
+<p class="lede rise d2">Sign to the camera — IRIS 5 turns ASL into text staff can read and hear.
+Staff replies appear in large text and as a signing avatar. No account, no typing your life story on a shared screen.</p>
+<p class="pill rise d3"><span class="dot" aria-hidden="true"></span><span id="health" role="status">Connecting to IRIS 5…</span></p>
+</header>
+<main>
+<section class="rise d2" aria-labelledby="sign-h">
+<div class="step"><span class="n" aria-hidden="true">1</span><h2 id="sign-h">You sign</h2></div>
+<video id="cam" autoplay muted playsinline aria-label="Camera preview"></video>
+<div class="row"><button id="camBtn" class="teal">Turn camera on</button>
+<button id="recBtn" class="ghost" disabled>Record signing</button></div>
+<label for="url">Or paste a public ASL video URL</label>
+<input id="url" type="url" placeholder="https://…/hello-in-asl.mp4">
+<div class="row"><button id="go">Translate with IRIS 5</button>
+<button id="sample" class="ghost">Try the sample ASL clip</button></div>
+<p class="status" id="st1" role="status" aria-live="polite"></p>
+<div class="big" id="out" aria-live="polite">Your words will appear here, large.</div>
+<div class="row"><button id="speak" class="ghost">Speak it aloud for staff</button></div>
+<h3>Quick cards — no camera needed</h3><div class="chips" id="chips"></div>
+</section>
+
+<section class="staff rise d3" aria-labelledby="staff-h">
+<div class="step"><span class="n" aria-hidden="true">2</span><h2 id="staff-h">Staff replies</h2></div>
+<label for="reply" style="margin-top:0">Type the reply</label>
+<textarea id="reply" rows="3" placeholder="Your prescription will be ready in 15 minutes."></textarea>
+<button id="show">Show large + signing avatar</button>
+<p class="status" id="st2" role="status" aria-live="polite"></p>
+<div class="big" id="replyOut" aria-live="polite">Reply appears here, large.</div>
+<video id="avatar" controls playsinline aria-label="Signing avatar reply" style="margin-top:16px"></video>
+<p class="privacy">Privacy: video goes to the Sign-Speak API for translation; SignDesk stores nothing.</p>
+</section>
+</main>
+<footer>Two-way. No account. Nothing stored. Built on Sign-Speak IRIS 5.</footer>
+<script>
+const $=id=>document.getElementById(id);
+fetch('/api/health').then(r=>r.json()).then(h=>$('health').textContent=
+ h.mock?'Demo mode (mock API) — set SIGN_SPEAK_API_KEY for live IRIS 5.':(h.keyConfigured?'Live IRIS 5 connected.':'Server has no API key yet.'));
+const cards=['I need help, please.','I am Deaf. Please write it down.','Where is the pharmacy?','I need an interpreter.','Thank you.'];
+cards.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;
+ b.onclick=()=>{$('out').textContent=c};$('chips').append(b)});
+let stream,rec,chunks=[];
+$('camBtn').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:true});
+ $('cam').srcObject=stream;$('recBtn').disabled=false;$('st1').textContent='Camera on. Frame your hands and face.'}
+ catch(e){$('st1').textContent='Camera blocked — paste a video URL or use a quick card.'}};
+$('recBtn').onclick=()=>{if(rec&&rec.state==='recording'){rec.stop();$('recBtn').textContent='Record signing';return}
+ chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>chunks.push(e.data);
+ rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType}));
+  a.download='signdesk-signing.webm';a.click();
+  $('st1').textContent='Recording saved. Upload it anywhere public and paste the URL to translate.'};
+ rec.start();$('recBtn').textContent='Stop recording';$('st1').textContent='Recording… sign now.'};
+async function poll(id){for(let i=0;i<60;i++){const r=await fetch('/api/job/'+id);const j=await r.json();
+  if(j.status==='completed'||j.text)return j; if(j.status==='failed')throw new Error('translation failed');
+  $('st1').textContent='IRIS 5 is reading your signing…';await new Promise(s=>setTimeout(s,1500))}
+ throw new Error('timed out')}
+$('go').onclick=async()=>{try{$('st1').textContent='Sending to IRIS 5…';
+ const r=await fetch('/api/translate',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({videoUrl:$('url').value.trim()})});const j=await r.json();
+ if(!r.ok)throw new Error(j.error?.message||r.status);
+ const done=j.text?j:await poll(j.id);
+ $('out').textContent=done.text||done.segments?.map(s=>s.text).join(' ')||JSON.stringify(done);
+ $('st1').textContent='Done.'+(done.confidence?' Confidence '+Math.round(done.confidence*100)+'%.':'');
+}catch(e){$('st1').textContent='Error: '+e.message}};
+$('sample').onclick=()=>{$('url').value=location.origin+'/sample-asl.mp4';$('go').click()};
+$('speak').onclick=()=>speechSynthesis.speak(new SpeechSynthesisUtterance($('out').textContent));
+$('show').onclick=async()=>{const t=$('reply').value.trim();if(!t)return;$('replyOut').textContent=t;
+ try{$('st2').textContent='Generating signing avatar…';
+  const r=await fetch('/api/avatar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});
+  let j=await r.json();
+  for(let i=0;i<30 && !j.output?.url && j.id;i++){await new Promise(s=>setTimeout(s,2000));
+   j=await (await fetch('/api/genjob/'+j.id)).json();}
+  const v=j.video_url||j.output?.url||j.url;
+  if(v){$('avatar').src=v;$('st2').textContent='Avatar ready.'}
+  else $('st2').textContent='Avatar job '+(j.id||'')+' '+(j.status||'started')+' — large text shown meanwhile.';
+ }catch(e){$('st2').textContent='Avatar error: '+e.message+' — large text still shown.'}};
+</script></body></html>
