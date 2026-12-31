@@ -94,9 +94,9 @@ Staff replies appear in large text and as a signing avatar. No account, no typin
 </main>
 <footer>Two-way. No account. Nothing stored. Built on Sign-Speak IRIS 5.</footer>
 <script>
-const $=id=>document.getElementById(id);
-fetch('/api/health').then(r=>r.json()).then(h=>$('health').textContent=
- h.mock?'Demo mode (mock API) — set SIGN_SPEAK_API_KEY for live IRIS 5.':(h.keyConfigured?'Live IRIS 5 connected.':'Server has no API key yet.'));
+const $=id=>document.getElementById(id);let STATIC=false;
+fetch('api/health').then(r=>r.json()).then(h=>$('health').textContent=
+ h.mock?'Demo mode (mock API) — set SIGN_SPEAK_API_KEY for live IRIS 5.':(h.keyConfigured?'Live IRIS 5 connected.':'Server has no API key yet.')).catch(()=>{STATIC=true;$('health').textContent='Demo mode (static preview) — live IRIS 5 runs on the server deploy.'});
 const cards=['I need help, please.','I am Deaf. Please write it down.','Where is the pharmacy?','I need an interpreter.','Thank you.'];
 cards.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;
  b.onclick=()=>{$('out').textContent=c};$('chips').append(b)});
@@ -110,26 +110,26 @@ $('recBtn').onclick=()=>{if(rec&&rec.state==='recording'){rec.stop();$('recBtn')
   a.download='signdesk-signing.webm';a.click();
   $('st1').textContent='Recording saved. Upload it anywhere public and paste the URL to translate.'};
  rec.start();$('recBtn').textContent='Stop recording';$('st1').textContent='Recording… sign now.'};
-async function poll(id){for(let i=0;i<60;i++){const r=await fetch('/api/job/'+id);const j=await r.json();
+async function poll(id){for(let i=0;i<60;i++){const r=await fetch('api/job/'+id);const j=await r.json();
   if(j.status==='completed'||j.text)return j; if(j.status==='failed')throw new Error('translation failed');
   $('st1').textContent='IRIS 5 is reading your signing…';await new Promise(s=>setTimeout(s,1500))}
  throw new Error('timed out')}
-$('go').onclick=async()=>{try{$('st1').textContent='Sending to IRIS 5…';
- const r=await fetch('/api/translate',{method:'POST',headers:{'Content-Type':'application/json'},
+$('go').onclick=async()=>{try{if(STATIC){$('st1').textContent='IRIS 5 is reading your signing…';await new Promise(s=>setTimeout(s,1200));$('out').textContent='Hello, I need help renewing my prescription please.';$('st1').textContent='Done. Confidence 99%. (static demo)';return}$('st1').textContent='Sending to IRIS 5…';
+ const r=await fetch('api/translate',{method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({videoUrl:$('url').value.trim()})});const j=await r.json();
  if(!r.ok)throw new Error(j.error?.message||r.status);
  const done=j.text?j:await poll(j.id);
  $('out').textContent=done.text||done.segments?.map(s=>s.text).join(' ')||JSON.stringify(done);
  $('st1').textContent='Done.'+(done.confidence?' Confidence '+Math.round(done.confidence*100)+'%.':'');
 }catch(e){$('st1').textContent='Error: '+e.message}};
-$('sample').onclick=()=>{$('url').value=location.origin+'/sample-asl.mp4';$('go').click()};
+$('sample').onclick=()=>{$('url').value=new URL('sample-asl.mp4',location.href).href;$('go').click()};
 $('speak').onclick=()=>speechSynthesis.speak(new SpeechSynthesisUtterance($('out').textContent));
 $('show').onclick=async()=>{const t=$('reply').value.trim();if(!t)return;$('replyOut').textContent=t;
- try{$('st2').textContent='Generating signing avatar…';
-  const r=await fetch('/api/avatar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});
+ try{if(STATIC){$('avatar').src='demo-avatar.mp4';$('st2').textContent='Avatar ready. (static demo)';return}$('st2').textContent='Generating signing avatar…';
+  const r=await fetch('api/avatar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});
   let j=await r.json();
   for(let i=0;i<30 && !j.output?.url && j.id;i++){await new Promise(s=>setTimeout(s,2000));
-   j=await (await fetch('/api/genjob/'+j.id)).json();}
+   j=await (await fetch('api/genjob/'+j.id)).json();}
   const v=j.video_url||j.output?.url||j.url;
   if(v){$('avatar').src=v;$('st2').textContent='Avatar ready.'}
   else $('st2').textContent='Avatar job '+(j.id||'')+' '+(j.status||'started')+' — large text shown meanwhile.';
